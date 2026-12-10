@@ -23,7 +23,7 @@ public class Director extends Person {
 
     public void manageClassroom(Classroom classroom, String action) {
         if (classroom != null && action != null && !action.equals("")) {
-            System.out.println("Director " + getFullName() + " performed '" + action + "' on classroom: " + classroom);
+            System.out.println("Director " + getFullName() + " performed '" + action + " on  " + classroom);
         } else {
             System.out.println("Invalid classroom or action!");
         }
@@ -31,7 +31,7 @@ public class Director extends Person {
 
     public void assignTeacher(Teacher teacher, Classroom classroom) {
         if (teacher != null && classroom != null) {
-            System.out.println("Teacher " + teacher.getFullName() + " assigned to classroom: " + classroom);
+            System.out.println("Teacher " + teacher.getFullName() + " assigned to  " + classroom);
         } else {
             System.out.println("Invalid teacher or classroom!");
         }
