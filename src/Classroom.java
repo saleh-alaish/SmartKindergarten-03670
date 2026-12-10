@@ -74,5 +74,13 @@ public class Classroom {
         children[childCount] = child;
         childCount++;
         return true;
+
     }
-}
+    @Override
+    public String toString() {
+        return "Classroom: " + getName() + " (" + getId() + ")";
+       }
+
+    }
+
+
