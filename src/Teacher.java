@@ -19,6 +19,7 @@ public class Teacher extends Person {
 
     public void recordAttendance(Child child, String status) {
         if (child != null && status != null && !status.equals("")) {
+            child.setAttendanceStatus(status);
             System.out.println("Teacher " + getFullName() + " recorded attendance (" + status + ") for child: " + child);
         } else {
             System.out.println("Invalid child or attendance status!");
