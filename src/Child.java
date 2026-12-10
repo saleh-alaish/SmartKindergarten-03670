@@ -3,6 +3,7 @@ public class Child {
     private String fullName;
     private int age;
     private Parent parent;
+    private String attendanceStatus;
 
     public Child(String id, String fullName, int age, Parent parent) {
         this.id = id;
@@ -43,6 +44,19 @@ public class Child {
 
     public void setParent(Parent parent) {
         this.parent = parent;
+    }
+
+    public String getAttendanceStatus() {
+        if (attendanceStatus == null || attendanceStatus.equals("")) {
+            return "Not recorded";
+        }
+        return attendanceStatus;
+    }
+
+    public void setAttendanceStatus(String attendanceStatus) {
+        if (attendanceStatus != null && !attendanceStatus.equals("")) {
+            this.attendanceStatus = attendanceStatus;
+        }
     }
 
     private String getParentName() {
