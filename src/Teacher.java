@@ -36,7 +36,7 @@ public class Teacher extends Person {
 
     public void manageDailyActivities(Classroom classroom, String activity) {
         if (classroom != null && activity != null && !activity.equals("")) {
-            System.out.println("Teacher " + getFullName() + " managed activity '" + activity + "' in classroom: " + classroom);
+            System.out.println("Teacher " + getFullName() + " managed activity '" + activity + " in " + classroom);
         } else {
             System.out.println("Invalid classroom or activity!");
         }
