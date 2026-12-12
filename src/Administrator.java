@@ -53,6 +53,7 @@ public class Administrator extends Person {
         user.setUsername(username);
         user.setPassword(password);
         user.setActive(true);
+        DatabaseManager.saveUser(user);
         System.out.println("Account created for " + user.getFullName() + " as " + user.getRole());
     }
 
@@ -66,6 +67,7 @@ public class Administrator extends Person {
             System.out.println("Error: user is missing.");
         } else {
             user.setActive(false);
+            DatabaseManager.saveUser(user);
             System.out.println("Account disabled for " + user.getFullName());
         }
     }

@@ -20,6 +20,9 @@ public class Main {
      * Tests the main use cases of the system in the console.
      */
     public static void runDemo() {
+        // 0. Prepare the database tables
+        DatabaseManager.createTables();
+
         // 1. Create the five users (inheritance from Person)
         Administrator admin = new Administrator("ADM-01", "Omar Hassan", "0910000001", "Super Admin");
         Director director = new Director("DIR-01", "Khaled Mansour", "0910000003", "Main Office");
@@ -33,8 +36,11 @@ public class Main {
 
         try {
             // 3. Accounts and login (UC-01)
+            admin.createAccount(admin, "omar", "1234");
+            admin.createAccount(director, "khaled", "1234");
             admin.createAccount(teacher, "mona", "1234");
             admin.createAccount(parent, "youssef", "1234");
+            admin.createAccount(accountant, "sara", "1234");
             System.out.println("Login mona/1234: " + teacher.checkLogin("mona", "1234"));
             System.out.println("Login mona/0000: " + teacher.checkLogin("mona", "0000"));
 
@@ -83,7 +89,16 @@ public class Main {
             System.out.println(users[i].getFullName() + " -> " + users[i].getRole());
         }
 
-        // 12. Interface: unrelated classes share the Reportable contract
+        // 12. Login from the database: the right type of user comes back
+        Person loggedIn = DatabaseManager.login("mona", "1234");
+        if (loggedIn != null) {
+            System.out.println("Database login OK: " + loggedIn.getFullName() + " is a " + loggedIn.getRole());
+        }
+        if (DatabaseManager.login("mona", "0000") == null) {
+            System.out.println("Database login with wrong password: refused");
+        }
+
+        // 13. Interface: unrelated classes share the Reportable contract
         Reportable[] reports = {director, accountant, roomA};
         for (int i = 0; i < reports.length; i++) {
             System.out.println(reports[i].generateReport());

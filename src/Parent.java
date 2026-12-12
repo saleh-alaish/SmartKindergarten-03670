@@ -63,7 +63,8 @@ public class Parent extends Person {
         } else if (child.getParent() != this) {
             System.out.println("Error: you can only view your own child.");
         } else {
-            System.out.println(child.getFullName() + " attendance: " + child.getAttendanceStatus());
+            System.out.println(child.getFullName() + " attendance history:");
+            System.out.println(DatabaseManager.getAttendanceHistory(child));
         }
     }
 

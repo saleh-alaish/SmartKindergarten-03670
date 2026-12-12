@@ -13,6 +13,7 @@ public class Child {
     private String allergies;
     private String healthNotes;
     private double tuitionFee;
+    private Classroom classroom;
 
     /**
      * Creates a child with no known allergies.
@@ -53,6 +54,7 @@ public class Child {
         this.attendanceStatus = "Not recorded";
         this.healthNotes = "None";
         this.tuitionFee = 0;
+        this.classroom = null;
     }
 
     /** @return the child's ID */
@@ -136,6 +138,16 @@ public class Child {
     /** @param tuitionFee the new tuition fee */
     public void setTuitionFee(double tuitionFee) {
         this.tuitionFee = tuitionFee;
+    }
+
+    /** @return the child's classroom, or null if not enrolled */
+    public Classroom getClassroom() {
+        return classroom;
+    }
+
+    /** @param classroom the child's classroom */
+    public void setClassroom(Classroom classroom) {
+        this.classroom = classroom;
     }
 
     /**

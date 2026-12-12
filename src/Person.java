@@ -96,6 +96,11 @@ public abstract class Person {
         this.username = username;
     }
 
+    /** @return the login password */
+    public String getPassword() {
+        return password;
+    }
+
     /** @param password the new login password */
     public void setPassword(String password) {
         this.password = password;

@@ -45,6 +45,7 @@ public class Director extends Person implements Reportable {
      */
     public Classroom createClassroom(String id, String name, int capacity, String ageGroup) {
         Classroom classroom = new Classroom(id, name, capacity, ageGroup);
+        DatabaseManager.saveClassroom(classroom);
         System.out.println("Classroom created: " + classroom.getName());
         return classroom;
     }
@@ -60,6 +61,7 @@ public class Director extends Person implements Reportable {
             System.out.println("Error: teacher or classroom is missing.");
         } else {
             classroom.setTeacher(teacher);
+            DatabaseManager.saveClassroom(classroom);
             System.out.println(teacher.getFullName() + " assigned to " + classroom.getName());
         }
     }
@@ -76,6 +78,7 @@ public class Director extends Person implements Reportable {
             throw new InvalidDataException("Classroom is missing.");
         }
         classroom.addChild(child);
+        DatabaseManager.saveChild(child);
         System.out.println("Enrollment approved: " + child.getFullName() + " in " + classroom.getName());
     }
 
@@ -90,6 +93,7 @@ public class Director extends Person implements Reportable {
             System.out.println("Error: child or note is missing.");
         } else {
             child.setHealthNotes(note);
+            DatabaseManager.saveChild(child);
             System.out.println("Health note saved for " + child.getFullName());
         }
     }

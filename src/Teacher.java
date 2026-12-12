@@ -47,6 +47,7 @@ public class Teacher extends Person {
             System.out.println("Error: status must be Present, Absent or Late.");
         } else {
             child.setAttendanceStatus(status);
+            DatabaseManager.saveAttendance(child, status);
             System.out.println("Attendance recorded: " + child.getFullName() + " is " + status);
         }
     }
@@ -90,6 +91,7 @@ public class Teacher extends Person {
             System.out.println("Error: child or note is missing.");
         } else {
             child.setHealthNotes(note);
+            DatabaseManager.saveChild(child);
             System.out.println("Health note saved for " + child.getFullName());
         }
     }

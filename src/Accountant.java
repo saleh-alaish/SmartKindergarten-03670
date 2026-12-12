@@ -52,6 +52,7 @@ public class Accountant extends Person implements Reportable {
             throw new InvalidDataException("Fee must be more than 0.");
         }
         child.setTuitionFee(fee);
+        DatabaseManager.saveChild(child);
         System.out.println("Tuition fee " + fee + " set for " + child.getFullName());
     }
 
@@ -72,7 +73,9 @@ public class Accountant extends Person implements Reportable {
         }
         invoiceCounter++;
         totalPayments = totalPayments + amount;
-        return "Invoice #" + invoiceCounter + " - " + child.getFullName() + " paid " + amount;
+        String invoice = "Invoice #" + invoiceCounter + " - " + child.getFullName() + " paid " + amount;
+        DatabaseManager.savePayment(child, amount, invoice);
+        return invoice;
     }
 
     /** @return a short financial report (UC-14) */

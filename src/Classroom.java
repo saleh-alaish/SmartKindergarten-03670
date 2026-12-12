@@ -119,6 +119,7 @@ public class Classroom implements Reportable {
         }
         children[childCount] = child;
         childCount++;
+        child.setClassroom(this);
     }
 
     /** @return a short report about the classroom */
