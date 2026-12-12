@@ -1,111 +1,92 @@
+/**
+ * Starts the Smart Kindergarten system.
+ * For now it runs a demo that tests all the classes.
+ *
+ * @author Saleh
+ * @version 2.0
+ */
 public class Main {
+
+    /**
+     * The program starts here.
+     *
+     * @param args not used
+     */
     public static void main(String[] args) {
-        // إنشاء كائنات الأدوار الخمسة التي ترث من Person وتمرير بياناتها الأساسية
+        runDemo();
+    }
+
+    /**
+     * Tests the main use cases of the system in the console.
+     */
+    public static void runDemo() {
+        // 1. Create the five users (inheritance from Person)
         Administrator admin = new Administrator("ADM-01", "Omar Hassan", "0910000001", "Super Admin");
-        Accountant accountant = new Accountant("ACC-01", "Sara Ali", "0910000002", "Main Finance");
-        Director director = new Director("DIR-01", "Khaled Mansour", "0910000003", "Director Office");
-        Teacher teacher = new Teacher("TCH-01", "Mona Salem", "0910000004", "Kindergarten Education");
+        Director director = new Director("DIR-01", "Khaled Mansour", "0910000003", "Main Office");
+        Teacher teacher = new Teacher("TCH-01", "Mona Salem", "0910000004", "Early Education");
         Parent parent = new Parent("PAR-01", "Youssef Saleh", "0910000005");
+        Accountant accountant = new Accountant("ACC-01", "Sara Ali", "0910000002", "Finance Office");
 
-// إنشاء أطفال مرتبطين بولي الأمر، وطفل ثالث بدون ولي أمر (null) لاختبار الحالة الافتراضية
-        Child child1 = new Child("CHD-01", "Adam Youssef", 4, parent);
-        Child child2 = new Child("CHD-02", "Lina Youssef", 5, parent);
-        Child orphanChild = new Child("CHD-03", "Sami Tariq", 4, null);
-
-// إنشاء فصل دراسي بسعة 2 فقط لاختبار حد السعة الاستيعابية وربطه بالمدرسة
-        Classroom roomA = new Classroom("CLS-01", "Sunflowers", 2, teacher);
-
-
-
-        // وراثة: تمرير Teacher و Parent كـ Person لإنشاء الحسابات
-        admin.createUserAccount(teacher);
-        admin.createUserAccount(parent);
-
-// ربط وتحقق: إسناد مدرس وإدارة فصل
+        // 2. Classroom and teacher (UC-04, UC-05)
+        Classroom roomA = director.createClassroom("CLS-01", "Sunflowers", 2, "4-5 years");
         director.assignTeacher(teacher, roomA);
-        director.manageClassroom(roomA, "Open Morning Session");
 
-// سلوك الدور: إعلان وتقرير إداري
-        director.sendAnnouncement("All Staff & Parents", "Semester starts on Sunday.");
-        director.generateManagementReport("Monthly Operations");
+        try {
+            // 3. Accounts and login (UC-01)
+            admin.createAccount(teacher, "mona", "1234");
+            admin.createAccount(parent, "youssef", "1234");
+            System.out.println("Login mona/1234: " + teacher.checkLogin("mona", "1234"));
+            System.out.println("Login mona/0000: " + teacher.checkLogin("mona", "0000"));
 
+            // 4. Children and enrollment (UC-02, UC-03)
+            Child child1 = new Child("CHD-01", "Adam Youssef", 4, parent);
+            Child child2 = new Child("CHD-02", "Lina Youssef", 5, parent, "Peanuts");
+            Child child3 = new Child("CHD-03", "Sami Tariq", 4, null);
+            parent.requestEnrollment(child1, roomA);
+            director.approveEnrollment(child1, roomA);
+            director.approveEnrollment(child2, roomA);
 
-        // تسجيل طفلين ضمن سعة الفصل
-        boolean added1 = roomA.addChild(child1);
-        boolean added2 = roomA.addChild(child2);
+            // 5. Teacher work (UC-06, UC-08, UC-09, UC-10)
+            teacher.recordAttendance(child1, "Present");
+            teacher.recordAttendance(child2, "Late");
+            teacher.addActivity(roomA, "Drawing");
+            teacher.writeProgressReport(child1, "Good participation today");
+            teacher.addHealthNote(child2, "Needs inhaler after sport");
 
-// رفض طفل ثالث بعد امتلاء السعة
-        boolean added3 = roomA.addChild(orphanChild);
+            // 6. Parent sees only his own child (UC-07)
+            parent.viewAttendance(child1);
+            parent.viewAttendance(child3);
 
-// رفض قيمة null
-        boolean addedNull = roomA.addChild(null);
+            // 7. Announcements (UC-13)
+            director.sendAnnouncement(parent, "Semester starts on Sunday.");
 
-// طباعة النتائج وبيانات الفصل
-        System.out.println("Added child1: " + added1);
-        System.out.println("Added child2: " + added2);
-        System.out.println("Added orphanChild: " + added3);
-        System.out.println("Added null: " + addedNull);
-        System.out.println(roomA);
+            // 8. Fees and payments (UC-11, UC-12)
+            accountant.setTuitionFee(child1, 600);
+            System.out.println(accountant.recordPayment(child1, 250));
 
-
-        // تسجيل حضور وغياب الأطفال
-        teacher.recordAttendance(child1, "Present");
-        teacher.recordAttendance(child2, "Absent");
-
-// عرض حضور طفل محدد
-        teacher.viewChildAttendance(child1);
-
-// إدارة نشاط يومي داخل الفصل
-        teacher.manageDailyActivities(roomA, "Drawing session");
-
-// إنشاء تقرير تقدم لطفل
-        teacher.createChildProgressReport(child1, "Good participation today");
-
-        // استلام إشعار جديد لولي الأمر ثم طباعة آخر إشعار محفوظ
-        parent.receiveNotification("Morning session starts at 8:00 AM.");
-        System.out.println("Last notification: " + parent.getLastNotification());
-
-// إرسال طلب تسجيل للطفل في الفصل ثم عرض حالة حضوره الحالية
-        parent.enrollChild(child1, roomA);
-        parent.viewChildAttendance(child1);
-
-// تنفيذ إجراء متعلق بالرسوم الدراسية ثم تسجيل دفعة مالية وإصدار فاتورة
-        parent.manageTuitionFees(child1, "Review monthly tuition");
-        parent.recordPaymentAndGenerateInvoice(child1, 250.0);
-
-// طباعة بيانات ولي الأمر المنسقة عبر دالة toString
-        System.out.println(parent);
-
-
-
-
-
-// تحديد رسوم دراسية للطفل بمبلغ موجب
-        accountant.assignTuitionFee(child1, 600.0);
-
-// تسجيل دفعة مالية للطفل وإصدار فاتورة
-        accountant.recordPayment(child1, 250.0);
-
-// طباعة التقرير المالي وبيانات المحاسب المنسقة
-        accountant.printFinancialReport();
-        System.out.println(accountant);
-
-        // تجربة تمرير طفل بقيمة null لتحديد الرسوم
-        accountant.assignTuitionFee(null, 600.0);
-
-// تجربة تمرير طفل بقيمة null لتسجيل دفعة مالية
-        accountant.recordPayment(null, 250.0);
-
-        // تعدد الأشكال: مصفوفة من النوع Person، وكل كائن يرد بدوره الخاص
-        Person[] users = {admin, accountant, director, teacher, parent};
-        for (Person user : users) {
-            System.out.println(user.getFullName() + " -> " + user.getRole());
+            // 9. Exception: the classroom is full (capacity 2)
+            director.approveEnrollment(child3, roomA);
+        } catch (InvalidDataException e) {
+            System.out.println("Error: " + e.getMessage());
         }
 
-        // الواجهة: كائنات غير مرتبطة ببعض تنفذ نفس العقد Reportable
-        Reportable[] reportSources = {director, accountant, roomA};
-        for (Reportable source : reportSources) {
-            System.out.println(source.generateReport());
+        // 10. Exception: wrong child age
+        try {
+            Child wrongChild = new Child("CHD-09", "Test Child", 10, parent);
+        } catch (InvalidDataException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        // 11. Polymorphism: each user answers with his own role
+        Person[] users = {admin, director, teacher, parent, accountant};
+        for (int i = 0; i < users.length; i++) {
+            System.out.println(users[i].getFullName() + " -> " + users[i].getRole());
+        }
+
+        // 12. Interface: unrelated classes share the Reportable contract
+        Reportable[] reports = {director, accountant, roomA};
+        for (int i = 0; i < reports.length; i++) {
+            System.out.println(reports[i].generateReport());
         }
     }
 }

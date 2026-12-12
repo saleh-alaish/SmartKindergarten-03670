@@ -1,55 +1,84 @@
+/**
+ * The administrator manages user accounts (UC-01).
+ *
+ * @author Saleh
+ * @version 2.0
+ */
 public class Administrator extends Person {
     private String adminLevel;
 
+    /**
+     * Creates an administrator.
+     *
+     * @param id         the ID
+     * @param fullName   the full name
+     * @param phone      the phone number
+     * @param adminLevel the admin level, for example "Super Admin"
+     */
     public Administrator(String id, String fullName, String phone, String adminLevel) {
         super(id, fullName, phone);
-        this.setAdminLevel(adminLevel);
+        this.adminLevel = adminLevel;
     }
 
+    /** @return the admin level */
     public String getAdminLevel() {
         return adminLevel;
     }
 
+    /** @param adminLevel the new admin level */
     public void setAdminLevel(String adminLevel) {
-        if (adminLevel != null && !adminLevel.equals("")) {
+        if (adminLevel == null || adminLevel.equals("")) {
+            System.out.println("Error: admin level cannot be empty.");
+        } else {
             this.adminLevel = adminLevel;
-        } else {
-            System.out.println("Invalid admin level!");
         }
     }
 
-    public void createUserAccount(Person user) {
-        if (user != null) {
-            System.out.println("Account created for user: " + user.getFullName());
-        } else {
-            System.out.println("Cannot create account! User is null.");
-        }
-    }
-
-    public void disableUserAccount(Person user) {
-        if (user != null) {
-            System.out.println("Account disabled for user: " + user.getFullName());
-        } else {
-            System.out.println("Cannot disable account! User is null.");
-        }
-    }
     /**
-     * Returns the role of this user.
+     * Creates a login account for a user.
+     * The user's role comes from his class (Teacher, Parent, ...).
      *
-     * @return the text "Administrator"
+     * @param user     the user who gets the account
+     * @param username the username
+     * @param password the password
+     * @throws InvalidDataException if the user is missing or the data is empty
      */
+    public void createAccount(Person user, String username, String password) throws InvalidDataException {
+        if (user == null) {
+            throw new InvalidDataException("User is missing.");
+        }
+        if (username == null || username.equals("") || password == null || password.equals("")) {
+            throw new InvalidDataException("Username and password cannot be empty.");
+        }
+        user.setUsername(username);
+        user.setPassword(password);
+        user.setActive(true);
+        System.out.println("Account created for " + user.getFullName() + " as " + user.getRole());
+    }
+
+    /**
+     * Disables a user's account so he cannot log in.
+     *
+     * @param user the user to disable
+     */
+    public void disableAccount(Person user) {
+        if (user == null) {
+            System.out.println("Error: user is missing.");
+        } else {
+            user.setActive(false);
+            System.out.println("Account disabled for " + user.getFullName());
+        }
+    }
+
+    /** @return the text "Administrator" */
     @Override
     public String getRole() {
         return "Administrator";
     }
 
+    /** @return the administrator's data as text */
     @Override
     public String toString() {
-        return getFullName() + " (" + adminLevel + ")";
-
-
+        return super.toString() + " - Level: " + adminLevel;
     }
 }
-
-
-
