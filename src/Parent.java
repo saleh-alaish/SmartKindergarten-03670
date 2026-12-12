@@ -55,6 +55,16 @@ public class Parent extends Person {
         }
     }
 
+    /**
+     * Returns the role of this user.
+     *
+     * @return the text "Parent"
+     */
+    @Override
+    public String getRole() {
+        return "Parent";
+    }
+
     @Override
     public String toString() {
         return "ID: " + getId() + " - Parent: " + getFullName() + " - Phone: " + getPhone();

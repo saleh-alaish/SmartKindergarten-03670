@@ -1,4 +1,4 @@
-public class Director extends Person {
+public class Director extends Person implements Reportable {
     private String office;
 
     public Director(String id, String fullName, String phone, String office) {
@@ -43,6 +43,21 @@ public class Director extends Person {
         } else {
             System.out.println("Invalid report type!");
         }
+    }
+
+    /**
+     * Returns the role of this user.
+     *
+     * @return the text "Director"
+     */
+    @Override
+    public String getRole() {
+        return "Director";
+    }
+
+    @Override
+    public String generateReport() {
+        return "Management report prepared by Director: " + getFullName();
     }
 
     @Override

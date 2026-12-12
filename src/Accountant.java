@@ -1,4 +1,4 @@
-public class Accountant extends Person {
+public class Accountant extends Person implements Reportable {
     private String officeName;
 
     public Accountant(String id, String fullName, String phone, String officeName) {
@@ -36,6 +36,21 @@ public class Accountant extends Person {
 
     public void printFinancialReport() {
         System.out.println("Financial report printed by: " + getFullName());
+    }
+
+    /**
+     * Returns the role of this user.
+     *
+     * @return the text "Accountant"
+     */
+    @Override
+    public String getRole() {
+        return "Accountant";
+    }
+
+    @Override
+    public String generateReport() {
+        return "Financial report prepared by Accountant: " + getFullName();
     }
 
     @Override

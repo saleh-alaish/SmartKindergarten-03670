@@ -42,5 +42,11 @@ public abstract class Person {
         this.phone = phone;
     }
 
-    public abstract String toString();
+    /**
+     * Returns the role of this user in the system.
+     * Each subclass must give its own answer.
+     *
+     * @return the role name, for example "Teacher"
+     */
+    public abstract String getRole();
 }

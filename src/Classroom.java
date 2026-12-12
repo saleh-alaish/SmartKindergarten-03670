@@ -1,4 +1,4 @@
-public class Classroom {
+public class Classroom implements Reportable {
     private String id;
     private String name;
     private int capacity;
@@ -77,10 +77,15 @@ public class Classroom {
 
     }
     @Override
+    public String generateReport() {
+        return "Classroom " + name + ": " + childCount + " of " + capacity + " places used";
+    }
+
+    @Override
     public String toString() {
         return "Classroom: " + getName() + " (" + getId() + ")";
-       }
-
     }
+
+}
 
 

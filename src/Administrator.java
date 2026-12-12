@@ -33,6 +33,16 @@ public class Administrator extends Person {
             System.out.println("Cannot disable account! User is null.");
         }
     }
+    /**
+     * Returns the role of this user.
+     *
+     * @return the text "Administrator"
+     */
+    @Override
+    public String getRole() {
+        return "Administrator";
+    }
+
     @Override
     public String toString() {
         return getFullName() + " (" + adminLevel + ")";
@@ -40,3 +50,6 @@ public class Administrator extends Person {
 
     }
 }
+
+
+

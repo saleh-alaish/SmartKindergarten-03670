@@ -95,5 +95,17 @@ public class Main {
 
 // تجربة تمرير طفل بقيمة null لتسجيل دفعة مالية
         accountant.recordPayment(null, 250.0);
+
+        // تعدد الأشكال: مصفوفة من النوع Person، وكل كائن يرد بدوره الخاص
+        Person[] users = {admin, accountant, director, teacher, parent};
+        for (Person user : users) {
+            System.out.println(user.getFullName() + " -> " + user.getRole());
+        }
+
+        // الواجهة: كائنات غير مرتبطة ببعض تنفذ نفس العقد Reportable
+        Reportable[] reportSources = {director, accountant, roomA};
+        for (Reportable source : reportSources) {
+            System.out.println(source.generateReport());
+        }
     }
 }

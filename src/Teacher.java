@@ -66,6 +66,16 @@ public class Teacher extends Person {
         }
     }
 
+    /**
+     * Returns the role of this user.
+     *
+     * @return the text "Teacher"
+     */
+    @Override
+    public String getRole() {
+        return "Teacher";
+    }
+
     @Override
     public String toString() {
         return "ID: " + getId() + " - Teacher: " + getFullName() + " - Phone: " + getPhone() + " - Specialty: " + getSpecialty();
