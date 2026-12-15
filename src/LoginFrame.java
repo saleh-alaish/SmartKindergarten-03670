@@ -45,7 +45,9 @@ public class LoginFrame extends JFrame implements ActionListener {
         if (user == null) {
             JOptionPane.showMessageDialog(this, "Wrong username or password.");
         } else {
-            JOptionPane.showMessageDialog(this, "Welcome " + user.getFullName() + " (" + user.getRole() + ")");
+            DashboardFrame dashboard = new DashboardFrame(user);
+            dashboard.setVisible(true);
+            dispose();
         }
     }
 
