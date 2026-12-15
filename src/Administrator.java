@@ -41,7 +41,7 @@ public class Administrator extends Person {
      * @param user     the user who gets the account
      * @param username the username
      * @param password the password
-     * @throws InvalidDataException if the user is missing or the data is empty
+     * @throws InvalidDataException if the user is missing, the data is empty or the username is used
      */
     public void createAccount(Person user, String username, String password) throws InvalidDataException {
         if (user == null) {
@@ -49,6 +49,9 @@ public class Administrator extends Person {
         }
         if (username == null || username.equals("") || password == null || password.equals("")) {
             throw new InvalidDataException("Username and password cannot be empty.");
+        }
+        if (DatabaseManager.usernameExists(username) && !username.equals(user.getUsername())) {
+            throw new InvalidDataException("Username '" + username + "' is already used.");
         }
         user.setUsername(username);
         user.setPassword(password);

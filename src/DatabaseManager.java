@@ -7,7 +7,8 @@ import java.sql.Statement;
 import java.time.LocalDate;
 
 /**
- * Connects the system to the SQLite database and saves its data.
+ * Connects the system to the SQLite database: it creates the tables,
+ * saves the data and reads it back.
  * All methods are static, so they are called with the class name,
  * for example DatabaseManager.saveUser(teacher).
  *
@@ -18,6 +19,8 @@ public class DatabaseManager {
 
     /** The database file. It is created next to the project the first time. */
     private static final String URL = "jdbc:sqlite:kindergarten.db";
+
+    // ===================== 1. Connection and tables =====================
 
     /**
      * Opens a connection to the database.
@@ -30,7 +33,7 @@ public class DatabaseManager {
     }
 
     /**
-     * Creates the five tables if they do not exist yet.
+     * Creates the eight tables if they do not exist yet.
      */
     public static void createTables() {
         String users = "CREATE TABLE IF NOT EXISTS users ("
@@ -72,6 +75,26 @@ public class DatabaseManager {
                 + "date TEXT, "
                 + "invoice TEXT)";
 
+        String activities = "CREATE TABLE IF NOT EXISTS activities ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "classroom_id TEXT REFERENCES classrooms(id), "
+                + "activity TEXT, "
+                + "date TEXT)";
+
+        String progressReports = "CREATE TABLE IF NOT EXISTS progress_reports ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "child_id TEXT REFERENCES children(id), "
+                + "teacher_id TEXT REFERENCES users(id), "
+                + "report TEXT, "
+                + "date TEXT)";
+
+        String announcements = "CREATE TABLE IF NOT EXISTS announcements ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "parent_id TEXT REFERENCES users(id), "
+                + "sender TEXT, "
+                + "message TEXT, "
+                + "date TEXT)";
+
         try {
             Connection conn = connect();
             Statement stmt = conn.createStatement();
@@ -80,12 +103,17 @@ public class DatabaseManager {
             stmt.execute(children);
             stmt.execute(attendance);
             stmt.execute(payments);
+            stmt.execute(activities);
+            stmt.execute(progressReports);
+            stmt.execute(announcements);
             conn.close();
             System.out.println("Database is ready.");
         } catch (SQLException e) {
             System.out.println("Database error: " + e.getMessage());
         }
     }
+
+    // ===================== 2. Saving data (INSERT) =====================
 
     /**
      * Saves a user, or updates him if he already exists (UC-01).
@@ -219,70 +247,120 @@ public class DatabaseManager {
     }
 
     /**
-     * Returns the full attendance history of a child (UC-07).
+     * Saves a daily activity of a classroom (UC-08).
      *
-     * @param child the child
-     * @return one line for each day, or a message if there is nothing
+     * @param classroom the classroom
+     * @param activity  the activity, for example "Drawing"
      */
-    public static String getAttendanceHistory(Child child) {
-        String sql = "SELECT date, status FROM attendance WHERE child_id = ? ORDER BY id";
-        String result = "";
+    public static void saveActivity(Classroom classroom, String activity) {
+        String sql = "INSERT INTO activities (classroom_id, activity, date) VALUES (?, ?, ?)";
         try {
             Connection conn = connect();
             PreparedStatement stmt = conn.prepareStatement(sql);
-            stmt.setString(1, child.getId());
-            ResultSet rs = stmt.executeQuery();
-            while (rs.next()) {
-                result = result + rs.getString("date") + ": " + rs.getString("status") + "\n";
-            }
+            stmt.setString(1, classroom.getId());
+            stmt.setString(2, activity);
+            stmt.setString(3, LocalDate.now().toString());
+            stmt.executeUpdate();
             conn.close();
         } catch (SQLException e) {
             System.out.println("Database error: " + e.getMessage());
         }
-        if (result.equals("")) {
-            return "No attendance recorded.";
-        }
-        return result;
     }
 
     /**
-     * Checks a username and password in the database (login).
-     * It creates the right kind of user from the saved role.
+     * Saves a progress report about a child (UC-09).
      *
-     * @param username the username
-     * @param password the password
-     * @return the user, or null if the data is wrong or the account is disabled
+     * @param child   the child
+     * @param teacher the teacher who wrote it
+     * @param report  the report text
      */
-    public static Person login(String username, String password) {
-        String sql = "SELECT * FROM users WHERE username = ? AND password = ? AND active = 1";
+    public static void saveProgressReport(Child child, Teacher teacher, String report) {
+        String sql = "INSERT INTO progress_reports (child_id, teacher_id, report, date) VALUES (?, ?, ?, ?)";
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, child.getId());
+            stmt.setString(2, teacher.getId());
+            stmt.setString(3, report);
+            stmt.setString(4, LocalDate.now().toString());
+            stmt.executeUpdate();
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Saves an announcement sent to a parent (UC-13).
+     *
+     * @param parent  the parent
+     * @param sender  who sent it, for example "Director"
+     * @param message the message
+     */
+    public static void saveAnnouncement(Parent parent, String sender, String message) {
+        String sql = "INSERT INTO announcements (parent_id, sender, message, date) VALUES (?, ?, ?, ?)";
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, parent.getId());
+            stmt.setString(2, sender);
+            stmt.setString(3, message);
+            stmt.setString(4, LocalDate.now().toString());
+            stmt.executeUpdate();
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+    }
+
+    // ===================== 3. Finding one record (SELECT) =====================
+
+    /**
+     * Creates the right kind of user object from a role name.
+     * The extra data of each role (office, specialty...) is not stored, so it is empty.
+     *
+     * @param role     the role, for example "Teacher"
+     * @param id       the ID
+     * @param fullName the full name
+     * @param phone    the phone number
+     * @return the new user, or null if the role is unknown
+     */
+    public static Person createUserObject(String role, String id, String fullName, String phone) {
+        if (role.equals("Administrator")) {
+            return new Administrator(id, fullName, phone, "");
+        } else if (role.equals("Director")) {
+            return new Director(id, fullName, phone, "");
+        } else if (role.equals("Teacher")) {
+            return new Teacher(id, fullName, phone, "");
+        } else if (role.equals("Parent")) {
+            return new Parent(id, fullName, phone);
+        } else if (role.equals("Accountant")) {
+            return new Accountant(id, fullName, phone, "");
+        }
+        return null;
+    }
+
+    /**
+     * Finds a user by his ID.
+     *
+     * @param id the user's ID
+     * @return the user, or null if not found
+     */
+    public static Person findUser(String id) {
+        String sql = "SELECT * FROM users WHERE id = ?";
         Person user = null;
         try {
             Connection conn = connect();
             PreparedStatement stmt = conn.prepareStatement(sql);
-            stmt.setString(1, username);
-            stmt.setString(2, password);
+            stmt.setString(1, id);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
-                String id = rs.getString("id");
-                String name = rs.getString("full_name");
-                String phone = rs.getString("phone");
-                String role = rs.getString("role");
-
-                if (role.equals("Administrator")) {
-                    user = new Administrator(id, name, phone, "");
-                } else if (role.equals("Director")) {
-                    user = new Director(id, name, phone, "");
-                } else if (role.equals("Teacher")) {
-                    user = new Teacher(id, name, phone, "");
-                } else if (role.equals("Parent")) {
-                    user = new Parent(id, name, phone);
-                } else if (role.equals("Accountant")) {
-                    user = new Accountant(id, name, phone, "");
-                }
+                user = createUserObject(rs.getString("role"), rs.getString("id"),
+                        rs.getString("full_name"), rs.getString("phone"));
                 if (user != null) {
-                    user.setUsername(username);
-                    user.setPassword(password);
-                    user.setActive(true);
+                    user.setUsername(rs.getString("username"));
+                    user.setPassword(rs.getString("password"));
+                    user.setActive(rs.getInt("active") == 1);
                 }
             }
             conn.close();
@@ -291,5 +369,374 @@ public class DatabaseManager {
         }
         return user;
     }
-}
 
+    /**
+     * Checks if a username is already used by another account.
+     *
+     * @param username the username
+     * @return true if it is already used
+     */
+    public static boolean usernameExists(String username) {
+        String sql = "SELECT id FROM users WHERE username = ?";
+        boolean found = false;
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, username);
+            ResultSet rs = stmt.executeQuery();
+            found = rs.next();
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+        return found;
+    }
+
+    /**
+     * Checks if there is at least one user in the database.
+     *
+     * @return true if the users table is not empty
+     */
+    public static boolean hasUsers() {
+        String sql = "SELECT COUNT(*) FROM users";
+        int count = 0;
+        try {
+            Connection conn = connect();
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery(sql);
+            if (rs.next()) {
+                count = rs.getInt(1);
+            }
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+        return count > 0;
+    }
+
+    /**
+     * Finds a child by his ID, with his parent and classroom.
+     *
+     * @param id the child's ID
+     * @return the child, or null if not found
+     */
+    public static Child findChild(String id) {
+        String sql = "SELECT * FROM children WHERE id = ?";
+        Child child = null;
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                Parent parent = null;
+                Person person = findUser(rs.getString("parent_id"));
+                if (person instanceof Parent) {
+                    parent = (Parent) person;
+                }
+                child = new Child(rs.getString("id"), rs.getString("full_name"),
+                        rs.getInt("age"), parent, rs.getString("allergies"));
+                child.setHealthNotes(rs.getString("health_notes"));
+                child.setTuitionFee(rs.getDouble("tuition_fee"));
+                child.setClassroom(findClassroomInfo(rs.getString("classroom_id")));
+            }
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        } catch (InvalidDataException e) {
+            System.out.println("Data error: " + e.getMessage());
+        }
+        return child;
+    }
+
+    /**
+     * Finds the main data of a classroom (without its children).
+     *
+     * @param id the classroom's ID
+     * @return the classroom, or null if not found
+     */
+    private static Classroom findClassroomInfo(String id) {
+        String sql = "SELECT * FROM classrooms WHERE id = ?";
+        Classroom classroom = null;
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                classroom = new Classroom(rs.getString("id"), rs.getString("name"),
+                        rs.getInt("capacity"), rs.getString("age_group"));
+                Person person = findUser(rs.getString("teacher_id"));
+                if (person instanceof Teacher) {
+                    classroom.setTeacher((Teacher) person);
+                }
+            }
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+        return classroom;
+    }
+
+    /**
+     * Finds a classroom by its ID, with its teacher and all its children.
+     *
+     * @param id the classroom's ID
+     * @return the classroom, or null if not found
+     */
+    public static Classroom findClassroom(String id) {
+        Classroom classroom = findClassroomInfo(id);
+        if (classroom == null) {
+            return null;
+        }
+        String sql = "SELECT id FROM children WHERE classroom_id = ?";
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, id);
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                Child child = findChild(rs.getString("id"));
+                if (child != null) {
+                    classroom.addChild(child);
+                }
+            }
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        } catch (InvalidDataException e) {
+            System.out.println("Data error: " + e.getMessage());
+        }
+        return classroom;
+    }
+
+    /**
+     * Checks a username and password (login).
+     *
+     * @param username the username
+     * @param password the password
+     * @return the user, or null if the data is wrong or the account is disabled
+     */
+    public static Person login(String username, String password) {
+        String sql = "SELECT id FROM users WHERE username = ? AND password = ? AND active = 1";
+        String id = null;
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                id = rs.getString("id");
+            }
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+        if (id == null) {
+            return null;
+        }
+        return findUser(id);
+    }
+
+    // ===================== 4. Lists and reports (SELECT) =====================
+
+    /**
+     * Runs a SELECT and turns every row into one line of text.
+     * The other list methods use it, so the reading code is written once.
+     *
+     * @param sql       the SELECT command (with at most one ?)
+     * @param value     the value for the ?, or null if there is no ?
+     * @param columns   the columns to show on each line
+     * @param emptyText the text to return if there are no rows
+     * @return the rows as text
+     */
+    private static String readRows(String sql, String value, String[] columns, String emptyText) {
+        String result = "";
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            if (value != null) {
+                stmt.setString(1, value);
+            }
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                String line = "";
+                for (int i = 0; i < columns.length; i++) {
+                    if (i > 0) {
+                        line = line + " | ";
+                    }
+                    line = line + rs.getString(columns[i]);
+                }
+                result = result + line + "\n";
+            }
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+        if (result.equals("")) {
+            return emptyText;
+        }
+        return result;
+    }
+
+    /**
+     * Returns the full attendance history of a child (UC-07).
+     *
+     * @param child the child
+     * @return one line for each day
+     */
+    public static String getAttendanceHistory(Child child) {
+        String sql = "SELECT date, status FROM attendance WHERE child_id = ? ORDER BY id";
+        String[] columns = {"date", "status"};
+        return readRows(sql, child.getId(), columns, "No attendance recorded.");
+    }
+
+    /**
+     * Returns the payment history of a child (UC-12).
+     *
+     * @param child the child
+     * @return one line for each payment
+     */
+    public static String getPaymentHistory(Child child) {
+        String sql = "SELECT date, amount, invoice FROM payments WHERE child_id = ? ORDER BY id";
+        String[] columns = {"date", "amount", "invoice"};
+        return readRows(sql, child.getId(), columns, "No payments recorded.");
+    }
+
+    /**
+     * Returns the progress reports of a child (UC-09).
+     *
+     * @param child the child
+     * @return one line for each report
+     */
+    public static String getProgressReports(Child child) {
+        String sql = "SELECT date, report FROM progress_reports WHERE child_id = ? ORDER BY id";
+        String[] columns = {"date", "report"};
+        return readRows(sql, child.getId(), columns, "No progress reports yet.");
+    }
+
+    /**
+     * Returns the activities of a classroom (UC-08).
+     *
+     * @param classroom the classroom
+     * @return one line for each activity
+     */
+    public static String getActivities(Classroom classroom) {
+        String sql = "SELECT date, activity FROM activities WHERE classroom_id = ? ORDER BY id";
+        String[] columns = {"date", "activity"};
+        return readRows(sql, classroom.getId(), columns, "No activities yet.");
+    }
+
+    /**
+     * Returns the announcements sent to a parent (UC-13).
+     *
+     * @param parent the parent
+     * @return one line for each announcement
+     */
+    public static String getAnnouncements(Parent parent) {
+        String sql = "SELECT date, sender, message FROM announcements WHERE parent_id = ? ORDER BY id";
+        String[] columns = {"date", "sender", "message"};
+        return readRows(sql, parent.getId(), columns, "No announcements.");
+    }
+
+    /**
+     * Returns all users (UC-01).
+     *
+     * @return one line for each user
+     */
+    public static String getAllUsers() {
+        String sql = "SELECT id, full_name, role, username, active FROM users ORDER BY role";
+        String[] columns = {"id", "full_name", "role", "username", "active"};
+        return readRows(sql, null, columns, "No users.");
+    }
+
+    /**
+     * Returns all children (UC-02).
+     *
+     * @return one line for each child
+     */
+    public static String getAllChildren() {
+        String sql = "SELECT id, full_name, age, parent_id, classroom_id FROM children ORDER BY id";
+        String[] columns = {"id", "full_name", "age", "parent_id", "classroom_id"};
+        return readRows(sql, null, columns, "No children.");
+    }
+
+    /**
+     * Returns the IDs of all classrooms, one in each line.
+     *
+     * @return the classroom IDs
+     */
+    public static String getAllClassroomIds() {
+        String sql = "SELECT id FROM classrooms ORDER BY id";
+        String[] columns = {"id"};
+        return readRows(sql, null, columns, "");
+    }
+
+    /**
+     * Counts the rows of a table.
+     *
+     * @param table the table name
+     * @return the number of rows
+     */
+    private static int countRows(String table) {
+        String sql = "SELECT COUNT(*) FROM " + table;
+        int count = 0;
+        try {
+            Connection conn = connect();
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery(sql);
+            if (rs.next()) {
+                count = rs.getInt(1);
+            }
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+        return count;
+    }
+
+    /**
+     * Returns the number of payments saved so far.
+     * It is used to give each invoice a new number.
+     *
+     * @return the number of payments
+     */
+    public static int countPayments() {
+        return countRows("payments");
+    }
+
+    /**
+     * Returns a short management summary (UC-14).
+     *
+     * @return the number of users, classrooms and children
+     */
+    public static String getManagementSummary() {
+        return countRows("users") + " users, " + countRows("classrooms") + " classrooms, "
+                + countRows("children") + " children";
+    }
+
+    /**
+     * Returns a short financial summary (UC-14).
+     *
+     * @return the number of payments and their total
+     */
+    public static String getFinancialSummary() {
+        String sql = "SELECT COUNT(*), SUM(amount) FROM payments";
+        int count = 0;
+        double total = 0;
+        try {
+            Connection conn = connect();
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery(sql);
+            if (rs.next()) {
+                count = rs.getInt(1);
+                total = rs.getDouble(2);
+            }
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+        return count + " payments, total " + total;
+    }
+}

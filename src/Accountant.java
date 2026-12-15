@@ -5,9 +5,7 @@
  * @version 2.0
  */
 public class Accountant extends Person implements Reportable {
-    private static int invoiceCounter = 0;
     private String officeName;
-    private double totalPayments;
 
     /**
      * Creates an accountant.
@@ -20,7 +18,6 @@ public class Accountant extends Person implements Reportable {
     public Accountant(String id, String fullName, String phone, String officeName) {
         super(id, fullName, phone);
         this.officeName = officeName;
-        this.totalPayments = 0;
     }
 
     /** @return the office name */
@@ -58,6 +55,7 @@ public class Accountant extends Person implements Reportable {
 
     /**
      * Records a payment and creates an invoice (UC-12).
+     * The invoice number continues from the payments already saved.
      *
      * @param child  the child
      * @param amount the amount paid
@@ -71,18 +69,29 @@ public class Accountant extends Person implements Reportable {
         if (amount <= 0) {
             throw new InvalidDataException("Amount must be more than 0.");
         }
-        invoiceCounter++;
-        totalPayments = totalPayments + amount;
-        String invoice = "Invoice #" + invoiceCounter + " - " + child.getFullName() + " paid " + amount;
+        int invoiceNumber = DatabaseManager.countPayments() + 1;
+        String invoice = "Invoice #" + invoiceNumber + " - " + child.getFullName() + " paid " + amount;
         DatabaseManager.savePayment(child, amount, invoice);
         return invoice;
     }
 
-    /** @return a short financial report (UC-14) */
+    /**
+     * Returns the payment history of a child (UC-12).
+     *
+     * @param child the child
+     * @return the payments, or an error message
+     */
+    public String viewPaymentHistory(Child child) {
+        if (child == null) {
+            return "Error: child is missing.";
+        }
+        return child.getFullName() + " payments:\n" + DatabaseManager.getPaymentHistory(child);
+    }
+
+    /** @return a short financial report from the database (UC-14) */
     @Override
     public String generateReport() {
-        return "Financial report by " + getFullName() + ": " + invoiceCounter
-                + " invoices, total " + totalPayments;
+        return "Financial report by " + getFullName() + ": " + DatabaseManager.getFinancialSummary();
     }
 
     /** @return the text "Accountant" */

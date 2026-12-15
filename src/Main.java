@@ -1,6 +1,9 @@
+import javax.swing.UIManager;
+
 /**
  * Starts the Smart Kindergarten system.
- * For now it runs a demo that tests all the classes.
+ * It prepares the database, adds sample data the first time,
+ * and opens the login window.
  *
  * @author Saleh
  * @version 2.0
@@ -13,16 +16,29 @@ public class Main {
      * @param args not used
      */
     public static void main(String[] args) {
-        runDemo();
+        // Make the windows look like normal Windows programs
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            System.out.println("Using the default look.");
+        }
+
+        DatabaseManager.createTables();
+
+        // The first time only: fill the database with sample data
+        if (!DatabaseManager.hasUsers()) {
+            runDemo();
+        }
+
+        System.out.println("Sample logins (password 1234): omar, khaled, mona, youssef, sara");
+        new LoginFrame().setVisible(true);
     }
 
     /**
-     * Tests the main use cases of the system in the console.
+     * Tests the main use cases of the system in the console,
+     * and saves sample data in the database.
      */
     public static void runDemo() {
-        // 0. Prepare the database tables
-        DatabaseManager.createTables();
-
         // 1. Create the five users (inheritance from Person)
         Administrator admin = new Administrator("ADM-01", "Omar Hassan", "0910000001", "Super Admin");
         Director director = new Director("DIR-01", "Khaled Mansour", "0910000003", "Main Office");
@@ -60,8 +76,8 @@ public class Main {
             teacher.addHealthNote(child2, "Needs inhaler after sport");
 
             // 6. Parent sees only his own child (UC-07)
-            parent.viewAttendance(child1);
-            parent.viewAttendance(child3);
+            System.out.println(parent.viewAttendance(child1));
+            System.out.println(parent.viewAttendance(child3));
 
             // 7. Announcements (UC-13)
             director.sendAnnouncement(parent, "Semester starts on Sunday.");

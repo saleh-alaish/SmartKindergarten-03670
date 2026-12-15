@@ -62,6 +62,7 @@ public class Teacher extends Person {
         if (classroom == null || activity == null || activity.equals("")) {
             System.out.println("Error: classroom or activity is missing.");
         } else {
+            DatabaseManager.saveActivity(classroom, activity);
             System.out.println("Activity '" + activity + "' added to " + classroom.getName());
         }
     }
@@ -76,6 +77,7 @@ public class Teacher extends Person {
         if (child == null || report == null || report.equals("")) {
             System.out.println("Error: child or report is missing.");
         } else {
+            DatabaseManager.saveProgressReport(child, this, report);
             System.out.println("Progress report for " + child.getFullName() + ": " + report);
         }
     }
@@ -107,6 +109,7 @@ public class Teacher extends Person {
             System.out.println("Error: parent or message is missing.");
         } else {
             parent.receiveNotification("From Teacher: " + message);
+            DatabaseManager.saveAnnouncement(parent, "Teacher", message);
         }
     }
 

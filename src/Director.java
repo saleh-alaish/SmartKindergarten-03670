@@ -51,6 +51,20 @@ public class Director extends Person implements Reportable {
     }
 
     /**
+     * Adds a new child profile to the system (UC-02).
+     *
+     * @param child the child
+     */
+    public void addChildProfile(Child child) {
+        if (child == null) {
+            System.out.println("Error: child is missing.");
+        } else {
+            DatabaseManager.saveChild(child);
+            System.out.println("Child profile saved: " + child.getFullName());
+        }
+    }
+
+    /**
      * Assigns a teacher to a classroom (UC-05).
      *
      * @param teacher   the teacher
@@ -109,13 +123,14 @@ public class Director extends Person implements Reportable {
             System.out.println("Error: parent or message is missing.");
         } else {
             parent.receiveNotification("From Director: " + message);
+            DatabaseManager.saveAnnouncement(parent, "Director", message);
         }
     }
 
-    /** @return a short management report (UC-14) */
+    /** @return a short management report from the database (UC-14) */
     @Override
     public String generateReport() {
-        return "Management report prepared by Director: " + getFullName();
+        return "Management report by " + getFullName() + ": " + DatabaseManager.getManagementSummary();
     }
 
     /** @return the text "Director" */

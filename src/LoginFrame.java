@@ -3,11 +3,21 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+/**
+ * The login window. The user types his username and password,
+ * and the system opens the main window for his role.
+ *
+ * @author Saleh
+ * @version 2.0
+ */
 public class LoginFrame extends JFrame implements ActionListener {
     private JTextField usernameField;
     private JPasswordField passwordField;
     private JButton loginButton;
 
+    /**
+     * Builds the login window.
+     */
     public LoginFrame() {
         setTitle("Smart Kindergarten - Login");
         setSize(360, 200);
@@ -36,6 +46,12 @@ public class LoginFrame extends JFrame implements ActionListener {
         add(mainPanel);
     }
 
+    /**
+     * Runs when the Login button is clicked.
+     * It checks the data in the database and opens the main window.
+     *
+     * @param e the click event
+     */
     @Override
     public void actionPerformed(ActionEvent e) {
         String username = usernameField.getText().trim();
@@ -49,10 +65,5 @@ public class LoginFrame extends JFrame implements ActionListener {
             dashboard.setVisible(true);
             dispose();
         }
-    }
-
-    public static void main(String[] args) {
-        LoginFrame frame = new LoginFrame();
-        frame.setVisible(true);
     }
 }
