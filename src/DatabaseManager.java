@@ -739,4 +739,97 @@ public class DatabaseManager {
         }
         return count + " payments, total " + total;
     }
+
+    // ===================== 5. Deleting data (DELETE) =====================
+
+    /**
+     * Deletes the rows of a table that have a given value in one column.
+     *
+     * @param table  the table name
+     * @param column the column to check
+     * @param value  the value of the rows to delete
+     */
+    private static void deleteRows(String table, String column, String value) {
+        String sql = "DELETE FROM " + table + " WHERE " + column + " = ?";
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, value);
+            stmt.executeUpdate();
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Counts the rows of a table that have a given value in one column.
+     *
+     * @param table  the table name
+     * @param column the column to check
+     * @param value  the value to look for
+     * @return the number of rows
+     */
+    private static int countLinks(String table, String column, String value) {
+        String sql = "SELECT COUNT(*) FROM " + table + " WHERE " + column + " = ?";
+        int count = 0;
+        try {
+            Connection conn = connect();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, value);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                count = rs.getInt(1);
+            }
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+        return count;
+    }
+
+    /**
+     * Deletes a child with his attendance and progress reports.
+     * His payments are kept, because they are financial records.
+     *
+     * @param childId the child's ID
+     */
+    public static void deleteChild(String childId) {
+        deleteRows("attendance", "child_id", childId);
+        deleteRows("progress_reports", "child_id", childId);
+        deleteRows("children", "id", childId);
+    }
+
+    /**
+     * Deletes a classroom with its activities.
+     *
+     * @param classroomId the classroom's ID
+     */
+    public static void deleteClassroom(String classroomId) {
+        deleteRows("activities", "classroom_id", classroomId);
+        deleteRows("classrooms", "id", classroomId);
+    }
+
+    /**
+     * Checks if a user is still linked to children, classrooms or progress reports.
+     *
+     * @param userId the user's ID
+     * @return true if the user is still linked to other data
+     */
+    public static boolean isUserLinked(String userId) {
+        int links = countLinks("children", "parent_id", userId)
+                + countLinks("classrooms", "teacher_id", userId)
+                + countLinks("progress_reports", "teacher_id", userId);
+        return links > 0;
+    }
+
+    /**
+     * Deletes a user with the announcements sent to him.
+     *
+     * @param userId the user's ID
+     */
+    public static void deleteUser(String userId) {
+        deleteRows("announcements", "parent_id", userId);
+        deleteRows("users", "id", userId);
+    }
 }

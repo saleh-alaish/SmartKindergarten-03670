@@ -1,18 +1,7 @@
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
+import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
-import javax.swing.SwingConstants;
 
 /**
  * The main window after login. It shows only the buttons of the user's role,
@@ -33,7 +22,7 @@ public class DashboardFrame extends JFrame implements ActionListener {
     public DashboardFrame(Person user) {
         this.user = user;
         setTitle("Smart Kindergarten - " + user.getRole());
-        setSize(420, 520);
+        setSize(420, 620);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -75,6 +64,7 @@ public class DashboardFrame extends JFrame implements ActionListener {
             addButton("View all users");
             addButton("Create new account");
             addButton("Disable account");
+            addButton("Delete account");
         } else if (role.equals("Director")) {
             addButton("View all children");
             addButton("Add child");
@@ -86,6 +76,8 @@ public class DashboardFrame extends JFrame implements ActionListener {
             addButton("Send announcement");
             addButton("View classrooms");
             addButton("Management report");
+            addButton("Delete child");
+            addButton("Delete classroom");
         } else if (role.equals("Teacher")) {
             addButton("Record attendance");
             addButton("Add daily activity");
@@ -124,6 +116,8 @@ public class DashboardFrame extends JFrame implements ActionListener {
                 createAccount();
             } else if (command.equals("Disable account")) {
                 disableAccount();
+            } else if (command.equals("Delete account")) {
+                deleteAccount();
             } else if (command.equals("View all children")) {
                 showText("All children", "ID | Name | Age | Parent | Classroom\n\n" + DatabaseManager.getAllChildren());
             } else if (command.equals("Add child")) {
@@ -144,6 +138,10 @@ public class DashboardFrame extends JFrame implements ActionListener {
                 viewClassrooms();
             } else if (command.equals("Management report")) {
                 showInfo(((Director) user).generateReport());
+            } else if (command.equals("Delete child")) {
+                deleteChild();
+            } else if (command.equals("Delete classroom")) {
+                deleteClassroom();
             } else if (command.equals("Record attendance")) {
                 recordAttendance();
             } else if (command.equals("Add daily activity")) {
@@ -240,6 +238,26 @@ public class DashboardFrame extends JFrame implements ActionListener {
         }
         ((Administrator) user).disableAccount(other);
         showInfo("Account disabled for " + other.getFullName() + ".");
+    }
+
+    /**
+     * Deletes a user's account after asking for confirmation.
+     *
+     * @throws InvalidDataException if the user is not found or cannot be deleted
+     */
+    private void deleteAccount() throws InvalidDataException {
+        String id = ask("ID of the user to delete:");
+        if (id == null) {
+            return;
+        }
+        Person other = DatabaseManager.findUser(id);
+        if (other == null) {
+            throw new InvalidDataException("No user with ID " + id + ".");
+        }
+        if (confirm("Delete the account of " + other.getFullName() + "?")) {
+            ((Administrator) user).deleteAccount(other);
+            showInfo("Account deleted for " + other.getFullName() + ".");
+        }
     }
 
     // ===================== Director (UC-02 to UC-05, UC-10, UC-13, UC-14) =====================
@@ -418,6 +436,38 @@ public class DashboardFrame extends JFrame implements ActionListener {
         showText("Classrooms", text);
     }
 
+    /**
+     * Deletes a child and his records after asking for confirmation.
+     *
+     * @throws InvalidDataException if the child cannot be deleted
+     */
+    private void deleteChild() throws InvalidDataException {
+        Child child = askChild();
+        if (child == null) {
+            return;
+        }
+        if (confirm("Delete " + child.getFullName() + " and his records?")) {
+            ((Director) user).deleteChild(child);
+            showInfo("Child deleted: " + child.getFullName() + ".");
+        }
+    }
+
+    /**
+     * Deletes an empty classroom after asking for confirmation.
+     *
+     * @throws InvalidDataException if the classroom still has children
+     */
+    private void deleteClassroom() throws InvalidDataException {
+        Classroom classroom = askClassroom();
+        if (classroom == null) {
+            return;
+        }
+        if (confirm("Delete classroom " + classroom.getName() + "?")) {
+            ((Director) user).deleteClassroom(classroom);
+            showInfo("Classroom deleted: " + classroom.getName() + ".");
+        }
+    }
+
     // ===================== Teacher (UC-06, UC-08, UC-09) =====================
 
     /**
@@ -535,6 +585,18 @@ public class DashboardFrame extends JFrame implements ActionListener {
     }
 
     // ===================== Small helpers =====================
+
+    /**
+     * Asks the user a yes/no question before deleting.
+     *
+     * @param question the question
+     * @return true if the user clicked Yes
+     */
+    private boolean confirm(String question) {
+        int answer = JOptionPane.showConfirmDialog(this, question, "Confirm delete",
+                JOptionPane.YES_NO_OPTION);
+        return answer == JOptionPane.YES_OPTION;
+    }
 
     /**
      * Asks the user to type a value.

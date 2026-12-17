@@ -127,6 +127,37 @@ public class Director extends Person implements Reportable {
         }
     }
 
+    /**
+     * Deletes a child and his records from the system.
+     *
+     * @param child the child to delete
+     * @throws InvalidDataException if the child is missing
+     */
+    public void deleteChild(Child child) throws InvalidDataException {
+        if (child == null) {
+            throw new InvalidDataException("Child is missing.");
+        }
+        DatabaseManager.deleteChild(child.getId());
+        System.out.println("Child deleted: " + child.getFullName());
+    }
+
+    /**
+     * Deletes an empty classroom from the system.
+     *
+     * @param classroom the classroom to delete
+     * @throws InvalidDataException if the classroom is missing or still has children
+     */
+    public void deleteClassroom(Classroom classroom) throws InvalidDataException {
+        if (classroom == null) {
+            throw new InvalidDataException("Classroom is missing.");
+        }
+        if (classroom.getChildCount() > 0) {
+            throw new InvalidDataException("Classroom " + classroom.getName() + " still has children.");
+        }
+        DatabaseManager.deleteClassroom(classroom.getId());
+        System.out.println("Classroom deleted: " + classroom.getName());
+    }
+
     /** @return a short management report from the database (UC-14) */
     @Override
     public String generateReport() {
